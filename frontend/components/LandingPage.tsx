@@ -22,7 +22,7 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
   {
     id: "programming",
     name: "Programming",
-    model: "qwen2.5:3b",
+    model: "openai/gpt-oss-20b",
     inDomainQ: "Why use an index on (userId, updatedAt) in MongoDB?",
     inDomainA:
       "A compound index on { userId: 1, updatedAt: -1 } lets MongoDB filter a user's chats and return them sorted newest-first without an in-memory sort.",
@@ -33,7 +33,7 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
   {
     id: "healthcare",
     name: "Healthcare",
-    model: "qwen2.5:3b",
+    model: "openai/gpt-oss-20b",
     inDomainQ: "What do systolic and diastolic blood pressure numbers mean?",
     inDomainA:
       "Systolic (top number) measures artery pressure when the heart beats; diastolic (bottom number) measures pressure while the heart rests between beats.",
@@ -44,7 +44,7 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
   {
     id: "finance",
     name: "Finance",
-    model: "qwen2.5:3b",
+    model: "openai/gpt-oss-20b",
     inDomainQ: "How does dollar-cost averaging reduce timing risk?",
     inDomainA:
       "Investing a fixed amount on a regular schedule buys more shares when prices dip and fewer when prices rise, smoothing your average cost over time.",
@@ -109,7 +109,7 @@ export default function LandingPage({ onOpenAuth }: LandingPageProps) {
               <path d="M4 6h16M4 12h10M4 18h14" strokeLinecap="round" />
             </svg>
             <span className="font-semibold tracking-tight text-sm sm:text-base">
-              DomainChat
+              DomChat
             </span>
           </div>
 
@@ -176,7 +176,7 @@ export default function LandingPage({ onOpenAuth }: LandingPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-6 space-y-6 pt-2">
               <p className="text-xs font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-                Local Ollama • Domain-Scoped Chat
+                 Domain-Scoped Chat
               </p>
 
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-zinc-900 dark:text-zinc-50">
@@ -352,11 +352,11 @@ export default function LandingPage({ onOpenAuth }: LandingPageProps) {
                 <h3 className="font-medium text-base">
                   Pre-stream classification
                 </h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Before generating an answer, Ollama classifies the question as
-                  in-domain, out-of-domain, or ambiguous—and blocks prompt
-                  injection attempts.
-                </p>
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    Before generating an answer, the classifier checks whether the
+                    question is in-domain, out-of-domain, or ambiguous—and blocks
+                    prompt injection attempts.
+                  </p>
               </div>
 
               <div className="space-y-2 border-t border-zinc-300 dark:border-zinc-700 pt-4">
@@ -377,7 +377,7 @@ export default function LandingPage({ onOpenAuth }: LandingPageProps) {
       {/* Footer */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 py-6">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-zinc-500 dark:text-zinc-400">
-          <span>DomainChat — Next.js, Express, MongoDB &amp; Ollama</span>
+          <span>DomainChat — Next.js, Express, MongoDB &amp; Groq</span>
           <div className="flex items-center gap-5">
             <button
               type="button"

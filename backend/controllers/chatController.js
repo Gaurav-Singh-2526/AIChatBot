@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Chat = require("../models/chat");
 const Chatbot = require("../models/chatbot");
 const Message = require("../models/message");
+const { getDefaultModel, resolveGroqModel } = require("../services/groqService");
 
 exports.createChat = async (req, res) => {
   try {
@@ -58,9 +59,7 @@ exports.createChat = async (req, res) => {
       title: typeof title === "string" && title.trim() ? title.trim() : "New Chat",
       model:
         (typeof model === "string" && model.trim()) ||
-        resolvedChatbot?.model ||
-        process.env.OLLAMA_MODEL ||
-        "qwen2.5:3b"
+        (resolvedChatbot ? await resolveGroqModel(resolvedChatbot.model) : getDefaultModel())
     });
 
     await chat.populate("chatbotId", "name slug description isActive isDeleted model");

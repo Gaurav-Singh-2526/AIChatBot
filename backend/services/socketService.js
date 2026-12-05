@@ -6,7 +6,11 @@ const readline = require("readline");
 const User = require("../models/user");
 const Chat = require("../models/chat");
 const Message = require("../models/message");
-const { generateAIStream } = require("./ollamaServices");
+const {
+  generateAIStream,
+  resolveGroqModel,
+  formatAIError
+} = require("./groqService");
 const { classifyQuestion } = require("./classificationService");
 const {
   resolveChatbotForChat,
@@ -160,8 +164,7 @@ function initSocketServer(httpServer) {
           return;
         }
 
-        selectedModel =
-          chatbot.model || chat.model || process.env.OLLAMA_MODEL || "qwen2.5:3b";
+        selectedModel = await resolveGroqModel(chatbot.model || chat.model);
 
         // Classify BEFORE starting answer generation
         const classificationResult = await classifyQuestion({
@@ -291,7 +294,7 @@ function initSocketServer(httpServer) {
         }
 
         if (!assistantContent.trim()) {
-          throw new Error("Ollama returned an empty response");
+          throw new Error("AI service returned an empty response");
         }
 
         const assistantMessage = await Message.create({
@@ -331,7 +334,10 @@ function initSocketServer(httpServer) {
           return;
         }
 
-        console.error("Socket Streaming Error:", error.message);
+        console.error(
+          "Socket Streaming Error:",
+          error.response?.data || error.message
+        );
 
         if (chat) {
           await recordUsageLog({
@@ -349,7 +355,7 @@ function initSocketServer(httpServer) {
 
         socket.emit("chat:error", {
           requestId,
-          message: "Unable to complete AI response. Please check Ollama and try again."
+          message: formatAIError(error, selectedModel)
         });
       } finally {
         activeStreams.delete(requestId);

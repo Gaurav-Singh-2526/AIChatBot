@@ -2,6 +2,7 @@ const dotenv = require("dotenv");
 const connectDB = require("../config/db");
 const Chatbot = require("../models/chatbot");
 const User = require("../models/user");
+const { getDefaultModel } = require("../services/groqService");
 
 const DEFAULT_CHATBOTS = [
   {
@@ -30,7 +31,7 @@ const DEFAULT_CHATBOTS = [
       "celebrity gossip",
       "general geography trivia"
     ],
-    model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+    model: getDefaultModel(),
     isActive: true
   },
   {
@@ -57,7 +58,7 @@ const DEFAULT_CHATBOTS = [
       "coding tutorials",
       "cooking recipes unrelated to nutrition"
     ],
-    model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+    model: getDefaultModel(),
     isActive: true
   },
   {
@@ -83,7 +84,7 @@ const DEFAULT_CHATBOTS = [
       "legal representation",
       "cooking"
     ],
-    model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+    model: getDefaultModel(),
     isActive: true
   },
   {
@@ -107,7 +108,7 @@ const DEFAULT_CHATBOTS = [
       "personalized legal advice",
       "personalized investment picks"
     ],
-    model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+    model: getDefaultModel(),
     isActive: true
   },
   {
@@ -132,7 +133,7 @@ const DEFAULT_CHATBOTS = [
       "cooking recipes",
       "sports"
     ],
-    model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+    model: getDefaultModel(),
     isActive: true
   }
 ];

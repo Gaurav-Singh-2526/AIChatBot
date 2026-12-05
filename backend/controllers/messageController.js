@@ -2,7 +2,11 @@ const mongoose = require("mongoose");
 
 const Chat = require("../models/chat");
 const Message = require("../models/message");
-const { generateAIResponse } = require("../services/ollamaServices");
+const {
+  generateAIResponse,
+  resolveGroqModel,
+  formatAIError
+} = require("../services/groqService");
 const { classifyQuestion } = require("../services/classificationService");
 const {
   resolveChatbotForChat,
@@ -66,8 +70,7 @@ exports.sendMessage = async (req, res) => {
       });
     }
 
-    const selectedModel =
-      chatbot.model || chat.model || process.env.OLLAMA_MODEL || "qwen2.5:3b";
+    const selectedModel = await resolveGroqModel(chatbot.model || chat.model);
 
     // Classify question BEFORE generating an answer
     let classificationResult;
@@ -78,7 +81,7 @@ exports.sendMessage = async (req, res) => {
       });
     } catch (classifyErr) {
       console.error(
-        "Classification Ollama Error:",
+        "Classification AI Error:",
         classifyErr.response?.data || classifyErr.message
       );
       await recordUsageLog({
@@ -93,7 +96,7 @@ exports.sendMessage = async (req, res) => {
       });
       return res.status(502).json({
         success: false,
-        message: "AI service is unavailable. Please check Ollama and try again."
+        message: formatAIError(classifyErr, selectedModel)
       });
     }
 
@@ -172,10 +175,10 @@ exports.sendMessage = async (req, res) => {
         model: selectedModel,
         messages
       });
-    } catch (ollamaError) {
+    } catch (aiError) {
       console.error(
-        "Ollama Error:",
-        ollamaError.response?.data || ollamaError.message
+        "AI Response Error:",
+        aiError.response?.data || aiError.message
       );
       await recordUsageLog({
         userId: req.user._id,
@@ -186,11 +189,11 @@ exports.sendMessage = async (req, res) => {
         model: selectedModel,
         responseTimeMs: Date.now() - startedAt,
         success: false,
-        errorMessage: ollamaError.message
+        errorMessage: aiError.message
       });
       return res.status(502).json({
         success: false,
-        message: "AI service is unavailable. Please check Ollama and try again.",
+        message: formatAIError(aiError, selectedModel),
         userMessageId: userMessage._id
       });
     }
@@ -353,8 +356,7 @@ exports.regenerateMessage = async (req, res) => {
       createdAt: { $gte: lastUserMessage.createdAt }
     });
 
-    const selectedModel =
-      chatbot.model || chat.model || process.env.OLLAMA_MODEL || "qwen2.5:3b";
+    const selectedModel = await resolveGroqModel(chatbot.model || chat.model);
 
     const classificationResult = await classifyQuestion({
       chatbot,

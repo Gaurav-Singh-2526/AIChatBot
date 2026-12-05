@@ -7,12 +7,20 @@ import {
   adminDeleteChatbot,
   adminFetchAnalytics,
   adminFetchChatbots,
+  adminFetchUsers,
   adminToggleChatbotStatus,
   adminUpdateChatbot,
+  adminUpdateUserRole,
   fetchAvailableModels,
   type ChatbotPayload
 } from "@/lib/api";
-import type { AnalyticsResponse, Chatbot, OllamaModel, User } from "@/lib/types";
+import type {
+  AdminUserSummary,
+  AIModel,
+  AnalyticsResponse,
+  Chatbot,
+  User
+} from "@/lib/types";
 import { useTheme } from "./ThemeProvider";
 
 interface AdminDashboardProps {
@@ -32,11 +40,12 @@ const emptyForm = (defaultModel: string) => ({
 
 export default function AdminDashboard({ user }: AdminDashboardProps) {
   const { theme, toggleTheme } = useTheme();
-  const [tab, setTab] = useState<"analytics" | "chatbots">("analytics");
+  const [tab, setTab] = useState<"analytics" | "chatbots" | "users">("analytics");
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
   const [chatbots, setChatbots] = useState<Chatbot[]>([]);
-  const [models, setModels] = useState<OllamaModel[]>([]);
-  const [defaultModel, setDefaultModel] = useState("qwen2.5:3b");
+  const [users, setUsers] = useState<AdminUserSummary[]>([]);
+  const [models, setModels] = useState<AIModel[]>([]);
+  const [defaultModel, setDefaultModel] = useState("openai/gpt-oss-20b");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +54,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   // Create / Edit modal state
   const [editingBot, setEditingBot] = useState<Chatbot | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(emptyForm("qwen2.5:3b"));
+  const [form, setForm] = useState(emptyForm("openai/gpt-oss-20b"));
   const [saving, setSaving] = useState(false);
 
   // Delete confirmation modal
@@ -53,13 +62,15 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
 
   const loadAll = useCallback(async () => {
     try {
-      const [analyticsRes, chatbotsRes, modelsRes] = await Promise.all([
+      const [analyticsRes, chatbotsRes, usersRes, modelsRes] = await Promise.all([
         adminFetchAnalytics(),
         adminFetchChatbots(),
+        adminFetchUsers(),
         fetchAvailableModels()
       ]);
       setAnalytics(analyticsRes);
       setChatbots(chatbotsRes.chatbots);
+      setUsers(usersRes.users);
       setModels(modelsRes.models);
       setDefaultModel(modelsRes.defaultModel);
       setError(null);
@@ -256,6 +267,17 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
             >
               Chatbots ({chatbots.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setTab("users")}
+              className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition cursor-pointer ${
+                tab === "users"
+                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+              }`}
+            >
+              Users ({users.length})
+            </button>
           </div>
 
           {tab === "chatbots" && (
@@ -375,7 +397,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
               </div>
             </section>
           </div>
-        ) : (
+        ) : tab === "chatbots" ? (
           /* Manage Chatbots Tab */
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {chatbots.map((bot) => (
@@ -388,7 +410,8 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                     <div>
                       <h3 className="font-semibold text-base">{bot.name}</h3>
                       <p className="text-xs text-slate-400">
-                        slug: {bot.slug} • model: {bot.model}
+                        slug: {bot.slug} 
+                        • model: {bot.model}
                       </p>
                     </div>
                     <span
@@ -450,6 +473,79 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
               </div>
             ))}
           </div>
+        ) : (
+          /* Users Tab */
+          <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+            <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+              <h2 className="font-semibold text-sm">Registered Users</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs">
+                <thead className="bg-zinc-50 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Name</th>
+                    <th className="px-4 py-3 font-medium">Email</th>
+                    <th className="px-4 py-3 font-medium">Role</th>
+                    <th className="px-4 py-3 font-medium">Chats</th>
+                    <th className="px-4 py-3 font-medium text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {users.map((u) => {
+                    const isSelf = u._id === user.id;
+                    const nextRole = u.role === "admin" ? "user" : "admin";
+                    return (
+                      <tr key={u._id}>
+                        <td className="px-4 py-3 font-medium">{u.name}</td>
+                        <td className="px-4 py-3 text-zinc-500">{u.email}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                              u.role === "admin"
+                                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                                : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                            }`}
+                          >
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">{u.conversationCount}</td>
+                        <td className="px-4 py-3 text-right">
+                          {isSelf ? (
+                            <span className="text-zinc-400">Current session</span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                setError(null);
+                                setSuccessMsg(null);
+                                try {
+                                  await adminUpdateUserRole(u._id, nextRole);
+                                  setSuccessMsg(
+                                    `Updated ${u.name} to ${nextRole}`
+                                  );
+                                  await loadAll();
+                                } catch (err) {
+                                  setError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Failed to update role"
+                                  );
+                                }
+                              }}
+                              className="rounded-md border border-zinc-200 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            >
+                              Make {nextRole}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
         )}
       </main>
 
@@ -548,7 +644,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                 <div>
                   <label className="block text-xs font-medium mb-1">
-                    Ollama Model
+                    AI Model
                   </label>
                   <select
                     value={form.model}
@@ -556,7 +652,9 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   >
                     {models.map((m) => (
-                      <option key={m.name} value={m.name}>
+                      <option key={m.name} 
+                      value={m.name}
+                      >
                         {m.name}
                       </option>
                     ))}

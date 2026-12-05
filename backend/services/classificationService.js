@@ -1,4 +1,7 @@
-const { generateAIResponse } = require("./ollamaServices");
+const {
+  generateAIResponse,
+  resolveGroqModel
+} = require("./groqService");
 
 const VALID_CLASSIFICATIONS = new Set([
   "IN_DOMAIN",
@@ -27,7 +30,7 @@ const extractJsonObject = (rawText) => {
 };
 
 /**
- * Classifies a user question against a specific chatbot domain using Ollama.
+ * Classifies a user question against a specific chatbot domain using Groq.
  * Fails closed: invalid/unparseable classifier output never returns IN_DOMAIN.
  */
 exports.classifyQuestion = async ({ chatbot, question, signal }) => {
@@ -76,10 +79,9 @@ exports.classifyQuestion = async ({ chatbot, question, signal }) => {
     'Return JSON: {"classification": "IN_DOMAIN" | "OUT_OF_DOMAIN" | "AMBIGUOUS", "reason": "short explanation"}'
   ].join("\n");
 
-  const classifierModel =
-    chatbot.model || process.env.OLLAMA_MODEL || "qwen2.5:3b";
+  const classifierModel = await resolveGroqModel(chatbot.model);
 
-  // Let network/Ollama connection errors bubble so callers return 502 / stream error safely
+  // Let Groq API errors bubble so callers return 502 / stream error safely
   const rawOutput = await generateAIResponse({
     model: classifierModel,
     messages: [

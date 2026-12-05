@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Chatbot = require("../models/chatbot");
 const User = require("../models/user");
 const UsageLog = require("../models/usageLog");
+const { getDefaultModel } = require("../services/groqService");
 
 const normalizeTopics = (input) => {
   if (Array.isArray(input)) {
@@ -111,7 +112,7 @@ exports.createChatbot = async (req, res) => {
       model:
         typeof model === "string" && model.trim()
           ? model.trim()
-          : process.env.OLLAMA_MODEL || "qwen2.5:3b",
+          : getDefaultModel(),
       isActive: typeof isActive === "boolean" ? isActive : true,
       isDeleted: false,
       createdBy: req.user._id

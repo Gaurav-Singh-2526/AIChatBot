@@ -15,7 +15,7 @@ const userSettingSchema = new mongoose.Schema(
     },
     defaultModel: {
       type: String,
-      default: "qwen2.5:3b"
+      default: "openai/gpt-oss-20b"
     },
     streamResponses: {
       type: Boolean,

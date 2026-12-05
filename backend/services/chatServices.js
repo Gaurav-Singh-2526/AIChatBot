@@ -1,6 +1,7 @@
 const Chatbot = require("../models/chatbot");
 const Message = require("../models/message");
 const UsageLog = require("../models/usageLog");
+const { getDefaultModel } = require("./groqService");
 
 const DEFAULT_FALLBACK_DOMAIN = {
   _id: null,
@@ -10,7 +11,7 @@ const DEFAULT_FALLBACK_DOMAIN = {
     "You are a helpful AI assistant. Give clear, accurate and useful answers.",
   allowedTopics: ["general assistance", "questions and explanations"],
   restrictedTopics: [],
-  model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+  model: getDefaultModel(),
   
   isActive: true,
   isDeleted: false

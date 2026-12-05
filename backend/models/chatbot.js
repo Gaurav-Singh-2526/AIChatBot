@@ -45,7 +45,7 @@ const chatbotSchema = new mongoose.Schema(
 
         model: {
             type: String,
-            default: "qwen2.5:3b"
+            default: "openai/gpt-oss-20b"
         },
 
         isActive: {

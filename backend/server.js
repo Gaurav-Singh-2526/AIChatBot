@@ -6,6 +6,7 @@ const connectDB = require("./config/db");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+const { ensureBootstrapAdmin } = require("./utils/seedAdmin");
 const { ensureDefaultChatbots } = require("./utils/seedChatbots");
 const { initSocketServer } = require("./services/socketService");
 
@@ -52,12 +53,16 @@ if (require.main === module) {
 
   connectDB().then(async () => {
     try {
+      const adminResult = await ensureBootstrapAdmin();
+      if (adminResult.status === "created" || adminResult.status === "promoted") {
+        console.log(`Admin bootstrap (${adminResult.status}): ${adminResult.email}`);
+      }
       const seedResult = await ensureDefaultChatbots();
       if (seedResult.seeded > 0) {
         console.log(`Seeded ${seedResult.seeded} default domain chatbots.`);
       }
     } catch (err) {
-      console.error("Chatbot seeding skipped:", err.message);
+      console.error("Startup seeding skipped:", err.message);
     }
 
     httpServer.listen(PORT, () => {

@@ -1,16 +1,18 @@
 import type {
+  AdminUserSummary,
+  AIModel,
   AnalyticsResponse,
   Chat,
   Chatbot,
   FeedbackEntry,
   Message,
-  OllamaModel,
   StreamEvent,
   User
 } from "./types";
 
 export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://aichatbot-2-31nv.onrender.com"
+  // process.env.NEXT_PUBLIC_API_URL || "https://aichatbot-2-31nv.onrender.com"
+  "http://localhost:5000"
 ).trim();
 
 const TOKEN_STORAGE_KEY = "aichatbot_token";
@@ -59,6 +61,7 @@ export async function registerUser(payload: {
   name: string;
   email: string;
   password: string;
+  adminKey?: string;
 }) {
   return request<{ success: boolean; token: string; user: User }>(
     "/api/auth/register",
@@ -233,9 +236,10 @@ export async function updateUserTheme(theme: "light" | "dark" | "system") {
 export async function fetchAvailableModels() {
   return request<{
     success: boolean;
-    ollamaReachable: boolean;
+    provider: string;
+    groqReachable: boolean;
     defaultModel: string;
-    models: OllamaModel[];
+    models: AIModel[];
   }>("/api/models");
 }
 
@@ -287,4 +291,20 @@ export async function adminDeleteChatbot(id: string) {
 
 export async function adminFetchAnalytics() {
   return request<AnalyticsResponse>("/api/admin/analytics");
+}
+
+export async function adminFetchUsers() {
+  return request<{ success: boolean; total: number; users: AdminUserSummary[] }>(
+    "/api/admin/users"
+  );
+}
+
+export async function adminUpdateUserRole(
+  userId: string,
+  role: "user" | "admin"
+) {
+  return request<{ success: boolean; user: AdminUserSummary }>(
+    `/api/admin/users/${userId}/role`,
+    { method: "PATCH", body: JSON.stringify({ role }) }
+  );
 }
