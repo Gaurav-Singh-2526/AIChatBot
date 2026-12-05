@@ -11,8 +11,8 @@ import type {
 } from "./types";
 
 export const API_BASE = (
-  // process.env.NEXT_PUBLIC_API_URL || "https://aichatbot-2-31nv.onrender.com"
-  "http://localhost:5000"
+  process.env.NEXT_PUBLIC_API_URL || "https://aichatbot-2-31nv.onrender.com"
+  // "http://localhost:5000"
 ).trim();
 
 const TOKEN_STORAGE_KEY = "aichatbot_token";
