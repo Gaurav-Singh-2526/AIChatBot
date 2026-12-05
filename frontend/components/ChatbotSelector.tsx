@@ -39,7 +39,7 @@ export default function ChatbotSelector({
           )}
           {chatbots.map((bot) => (
             <option key={bot._id} value={bot._id}>
-              {bot.name} ({bot.model})
+              {bot.name} 
             </option>
           ))}
         </select>

@@ -79,7 +79,7 @@ export default function ChatSidebar({
                 <path d="M4 6h16M4 12h10M4 18h14" strokeLinecap="round" />
               </svg>
               <span className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-                DomainChat
+                DomChat
               </span>
             </div>
             <div className="flex items-center gap-1">

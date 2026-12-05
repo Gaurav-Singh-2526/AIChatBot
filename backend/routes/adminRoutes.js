@@ -13,7 +13,8 @@ const {
 } = require("../controllers/chatbotController");
 const {
   getAnalytics,
-  getUsersSummary
+  getUsersSummary,
+  updateUserRole
 } = require("../controllers/adminController");
 
 // Every /api/admin route requires authenticated Admin
@@ -30,5 +31,6 @@ router.delete("/chatbots/:id", deleteChatbot);
 // Analytics & user activity
 router.get("/analytics", getAnalytics);
 router.get("/users", getUsersSummary);
+router.patch("/users/:id/role", updateUserRole);
 
 module.exports = router;

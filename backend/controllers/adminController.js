@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const User = require("../models/user");
 const Chatbot = require("../models/chatbot");
 const Chat = require("../models/chat");
@@ -250,6 +251,59 @@ exports.getUsersSummary = async (req, res) => {
       success: true,
       total: enriched.length,
       users: enriched
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// PATCH /api/admin/users/:id/role
+exports.updateUserRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role } = req.body || {};
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID"
+      });
+    }
+
+    if (!["user", "admin"].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: "Role must be 'user' or 'admin'"
+      });
+    }
+
+    if (String(id) === String(req.user._id) && role !== "admin") {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot remove your own admin role"
+      });
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      id,
+      { $set: { role } },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `User role updated to ${role}`,
+      user: updated
     });
   } catch (error) {
     return res.status(500).json({

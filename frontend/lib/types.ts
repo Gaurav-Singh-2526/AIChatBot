@@ -71,7 +71,7 @@ export interface FeedbackEntry {
   comment?: string;
 }
 
-export interface OllamaModel {
+export interface AIModel {
   name: string;
   size: number | null;
   modifiedAt: string | null;
@@ -150,4 +150,15 @@ export interface AnalyticsResponse {
   chatbotUsage: ChatbotUsageStat[];
   modelUsage: ModelUsageStat[];
   recentActivity: ActivityLogEntry[];
+}
+
+export interface AdminUserSummary {
+  _id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  conversationCount: number;
+  selectedChatbotId?: { name: string; slug: string } | null;
+  createdAt: string;
 }

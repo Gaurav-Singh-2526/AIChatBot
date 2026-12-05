@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Multi-Domain AI Chatbot Platform",
   description:
-    "Switchable domain-specialized AI assistants powered by Ollama with admin governance"
+    "Switchable domain-specialized AI assistants powered by Groq with admin governance"
 };
 
 export default function RootLayout({

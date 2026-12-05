@@ -21,6 +21,8 @@ export default function AuthScreen({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showAdminKey, setShowAdminKey] = useState(false);
+  const [adminKey, setAdminKey] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -36,7 +38,14 @@ export default function AuthScreen({
         if (password.length < 8) {
           throw new Error("Password must be at least 8 characters.");
         }
-        const res = await registerUser({ name: name.trim(), email, password });
+        const res = await registerUser({
+          name: name.trim(),
+          email,
+          password,
+          ...(showAdminKey && adminKey.trim()
+            ? { adminKey: adminKey.trim() }
+            : {})
+        });
         setStoredToken(res.token);
         onAuthenticated(res.user);
       } else {
@@ -180,6 +189,39 @@ export default function AuthScreen({
               className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 dark:focus:border-zinc-300 focus:outline-none"
             />
           </div>
+
+          {mode === "register" && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAdminKey((prev) => !prev);
+                  setAdminKey("");
+                }}
+                className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 underline underline-offset-2 cursor-pointer"
+              >
+                {showAdminKey
+                  ? "Register as standard user"
+                  : "Have an admin setup key?"}
+              </button>
+
+              {showAdminKey && (
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    Admin Setup Key
+                  </label>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={adminKey}
+                    onChange={(e) => setAdminKey(e.target.value)}
+                    placeholder="Enter server ADMIN_SETUP_KEY"
+                    className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 dark:focus:border-zinc-300 focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"

@@ -3,7 +3,11 @@ const readline = require("readline");
 
 const Chat = require("../models/chat");
 const Message = require("../models/message");
-const { generateAIStream } = require("../services/ollamaServices");
+const {
+  generateAIStream,
+  resolveGroqModel,
+  formatAIError
+} = require("../services/groqService");
 const { classifyQuestion } = require("../services/classificationService");
 const {
   resolveChatbotForChat,
@@ -72,8 +76,7 @@ exports.streamMessage = async (req, res) => {
       });
     }
 
-    selectedModel =
-      chatbot.model || chat.model || process.env.OLLAMA_MODEL || "qwen2.5:3b";
+    selectedModel = await resolveGroqModel(chatbot.model || chat.model);
 
     // Handle client disconnect during classification or streaming
     res.on("close", () => {
@@ -82,7 +85,7 @@ exports.streamMessage = async (req, res) => {
       }
     });
 
-    // Classify BEFORE starting Ollama answer stream
+    // Classify BEFORE starting Groq answer stream
     const classificationResult = await classifyQuestion({
       chatbot,
       question: userContent,
@@ -231,7 +234,7 @@ exports.streamMessage = async (req, res) => {
     }
 
     if (!assistantContent.trim()) {
-      throw new Error("Ollama returned an empty response");
+      throw new Error("AI service returned an empty response");
     }
 
     const assistantMessage = await Message.create({
@@ -289,12 +292,14 @@ exports.streamMessage = async (req, res) => {
       });
     }
 
+    const safeErrorMsg = formatAIError(error, selectedModel);
+
     if (res.headersSent) {
       if (!res.destroyed && !res.writableEnded) {
         res.write(
           JSON.stringify({
             type: "error",
-            message: "AI streaming failed"
+            message: safeErrorMsg
           }) + "\n"
         );
         res.end();
@@ -302,7 +307,7 @@ exports.streamMessage = async (req, res) => {
     } else {
       res.status(502).json({
         success: false,
-        message: "Unable to connect to AI service"
+        message: safeErrorMsg
       });
     }
   }

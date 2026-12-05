@@ -1,14 +1,26 @@
+const crypto = require("crypto");
 const User = require("../models/user");
 const Chatbot = require("../models/chatbot");
 const bcrypt = require("bcryptjs");
 const generateToken = require("../utils/generateToken");
 const { ensureDefaultChatbots } = require("../utils/seedChatbots");
 
+function verifyAdminSetupKey(providedKey) {
+    const configuredKey = process.env.ADMIN_SETUP_KEY?.trim();
+    if (!configuredKey || typeof providedKey !== "string" || !providedKey.trim()) {
+        return false;
+    }
+    const a = Buffer.from(configuredKey);
+    const b = Buffer.from(providedKey.trim());
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+}
+
 //Register user
 
 exports.registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, adminKey } = req.body;
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -21,8 +33,9 @@ exports.registerUser = async (req, res) => {
                 message: "Password must contain at least 8 characters"
             });
         }
+        const normalizedEmail = email.toLowerCase().trim();
         const existingUser = await User.findOne({
-            email: email.toLowerCase().trim()
+            email: normalizedEmail
         });
 
         if (existingUser) {
@@ -31,10 +44,29 @@ exports.registerUser = async (req, res) => {
                 message: "Email already registered"
             });
         }
+
+        // Never trust req.body.role; determine admin role strictly server-side
+        let assignedRole = "user";
+        if (typeof adminKey === "string" && adminKey.trim()) {
+            if (!verifyAdminSetupKey(adminKey)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Invalid admin setup key"
+                });
+            }
+            assignedRole = "admin";
+        } else {
+            const totalUsers = await User.countDocuments();
+            if (totalUsers === 0) {
+                assignedRole = "admin";
+            }
+        }
+
         const user = await User.create({
             name,
-            email,
-            password
+            email: normalizedEmail,
+            password,
+            role: assignedRole
         });
 
         const chatbotCount = await Chatbot.countDocuments({ isDeleted: false });
